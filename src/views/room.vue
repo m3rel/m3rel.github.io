@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, onBeforeUnmount } from 'vue'
+import panoramaBg from '@/assets/photos/room/blue_jpeg.jpg'
 
 onMounted(() => {
   const container = document.getElementById('panorama-container')
@@ -251,7 +252,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div id="panorama-container">
+  <div id="panorama-container" :style="{ backgroundImage: `url(${panoramaBg})` }">
     <a href="/category/recipes" class="hotspot fixed-size-hotspot" id="hotspot-recipes">
       <img src="/src/assets/photos/room/recipes.png" alt="recipes" />
     </a>
@@ -302,7 +303,7 @@ onMounted(() => {
   position: relative;
   z-index: 1;
 
-  background-image: url('src/assets/photos/room/blue_jpeg.jpg'); /* set the single image as a background */
+  /* background-image: url('src/assets/photos/room/blue_jpeg.jpg');  set the single image as a background */
   background-repeat: repeat-x; /* allows the image to seamlessly loop */
   background-size: auto 100vh; /* scale the image height to fit the viewport */
   background-position-x: 0; /* Position controlled by JS */
