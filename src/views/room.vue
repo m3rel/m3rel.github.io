@@ -1,20 +1,17 @@
 <script setup>
-document.addEventListener('DOMContentLoaded', () => {
+import { onMounted, onBeforeUnmount } from 'vue'
+
+onMounted(() => {
   const container = document.getElementById('panorama-container')
   if (!container) return
 
-  //panorama size + ratio berekenen want die is vaak nodig om andere dingen te berekenen
-  //hoe de window ook resizes, image blijft deze verhoudingen behouden.
   const ORIGINAL_IMAGE_WIDTH = 12441
   const ORIGINAL_IMAGE_HEIGHT = 2605
-  const ORIGINAL_IMAGE_RATIO = ORIGINAL_IMAGE_WIDTH / ORIGINAL_IMAGE_HEIGHT // Approx 4.776
+  const ORIGINAL_IMAGE_RATIO = ORIGINAL_IMAGE_WIDTH / ORIGINAL_IMAGE_HEIGHT
 
-  //de hotspots hotspot id, horizontal position (0-1), vertical pos (0-1), original width, original height
   const hotspots = [
     ['hotspot-logout', 0.07, 0.6, 646, 268],
     ['welcome-title', 0.17, 0.1],
-
-    //categories
     ['hotspot-books', 0.275, 0.34, 612, 437],
     ['hotspot-music', 0.3715, 0.68, 576, 579],
     ['hotspot-series', 0.757, 0.305, 480, 428],
@@ -26,311 +23,228 @@ document.addEventListener('DOMContentLoaded', () => {
     ['hotspot-diary', 0.52, 0.65, 404, 177],
   ]
 
-  // ---------------------------------------------------
-
-  //current x is horizontal position van panorama img
   let isDragging = false
-  let startX = 0 //waar muis was toen begon met slepen
-  let currentX = 0 // hoeveel pixels is panorama verschoven (neg =  links, pos = naar rechts)
-  let imageWidthPixels = 0 //hoe breed is de panorama nu op het scherm (verandert als window resizet)
+  let startX = 0
+  let currentX = 0
+  let imageWidthPixels = 0
   let hasDragged = false
-  let dragThreshold = 5 //minimale beweging om als drag te tellen
-
-  // --- dimension Calculation and Recalibration ---
-  function recalculateDimensions() {
-    if (!container) return
-
-    //huidige hoogte van container
-    const currentScaledHeight = container.offsetHeight
-
-    //bereken hoe breed panorama nu is
-    imageWidthPixels = ORIGINAL_IMAGE_RATIO * currentScaledHeight
-    //eg. sscherm is 1000px height: width = die ratio (4.776ish) * 1000. image behoudt dus zelfde verhouding (wordt niet
-    //raar gestretchd oid)
-
-    //check of berekening gelukt is
-    if (imageWidthPixels <= 0) {
-      console.error('Failed to calculate scaled image width.')
-      return
-    }
-
-    //alle hotspots opnieuw positioneren na rescalen
-    updateHotspots()
-  }
-
-  //--------------------------
+  const dragThreshold = 5
+  let resizeTimer = null
+  let keyPressed = false
+  let keyDirection = 0
 
   function updateHotspots() {
-    const currentOffsetRatio = -currentX / imageWidthPixels
-    const containerHeight = container.offsetHeight //huidige hoogte container
-    const scaleFactor = containerHeight / ORIGINAL_IMAGE_HEIGHT
-    //bv 800px hoog / origineel 2605px = 0.307 -> 30.7% van het origineel
+    if (!imageWidthPixels) return
 
-    //loop door alle hotspots
+    const containerHeight = container.offsetHeight
+    const containerWidth = container.offsetWidth
+    const scaleFactor = containerHeight / ORIGINAL_IMAGE_HEIGHT
+
     hotspots.forEach((hotspotData) => {
       const [id, imgPosRatio, verticalRatio, origWidth, origHeight] = hotspotData
       const hotspotEl = document.getElementById(id)
       if (!hotspotEl) return
 
-      // alleen grootte aanpassen als er dimensies zijn opgegeven (dus niet voor text elementen)
       if (origWidth && origHeight) {
-        //bereken nieuwe grootte met de scalefactor
         const scaledWidth = origWidth * scaleFactor
         const scaledHeight = origHeight * scaleFactor
         hotspotEl.style.width = `${scaledWidth}px`
         hotspotEl.style.height = `${scaledHeight}px`
       }
 
-      // gebruik de echte width voor berekeningen (of 0 als het een text element is)
-      //is later nodig om te weten of een hotspot moet verplaatsen
       const elementWidth = hotspotEl.offsetWidth || 0
-
-      // calculate horizontal position
-      let hotspotPixelPosition = imgPosRatio * imageWidthPixels
-      //bv ->0.07 (7% van links) * huidige breedte panorama bv 3820px = 267px
+      const hotspotPixelPosition = imgPosRatio * imageWidthPixels
       let screenPixelPosition = hotspotPixelPosition + currentX
-      //stel 500px naar links gesleept -> currentx = -500
-      //screelpixelpos = 267 + -500 = -233 (-233px links buitenbeeld)
 
-      //Handle wrap-around
-      //te ver links
-      //-233px < elementwidth bv - 200px -> ja? helemaal buitenbeeld dus teleporteer naar rechterkant
-      if (screenPixelPosition < -elementWidth) {
-        screenPixelPosition += imageWidthPixels
-      }
-
-      //te ver rechts
-      //andersom, kijken of de linkerkant van de hotspot rechts buitenbeeld is
-      if (screenPixelPosition > imageWidthPixels) {
+      // Wrap horizontally across repeated panorama tiles
+      screenPixelPosition =
+        ((screenPixelPosition % imageWidthPixels) + imageWidthPixels) % imageWidthPixels
+      if (screenPixelPosition > containerWidth) {
         screenPixelPosition -= imageWidthPixels
       }
 
-      //als screenPixelPosition > -elementWidth -> hotspot is niet volledig links buiten beeld
-      //als screenPixelPosition < container.offsetWidth -> hotsport begint niet rechts buiten beeld
-      //if beide waar -> toon hotspot
-      if (screenPixelPosition > -elementWidth && screenPixelPosition < container.offsetWidth) {
-        hotspotEl.style.display = 'block'
-
-        //bereken verticale positie
+      if (screenPixelPosition > -elementWidth && screenPixelPosition < containerWidth) {
+        hotspotEl.style.display = 'flex'
         const verticalPosition = verticalRatio * containerHeight
-
-        //eerst verplaatsen naar berekende positie
-        //verschuif de hotspot terug met de helft van zn eigen grootte
-        //hierdoor wordt de hotspot gecentreert op opgegeven positie
         hotspotEl.style.transform = `translate(${screenPixelPosition}px, ${verticalPosition}px) translate(-50%, -50%)`
       } else {
-        //niet zichtbaar -> verberg hotspot
         hotspotEl.style.display = 'none'
       }
     })
   }
 
+  function recalculateDimensions() {
+    const currentScaledHeight = container.offsetHeight
+    imageWidthPixels = ORIGINAL_IMAGE_RATIO * currentScaledHeight
+
+    if (imageWidthPixels <= 0) return
+
+    render()
+  }
+
   function render() {
-    // if (!isDragging) return;
+    if (!imageWidthPixels) return
 
-    //verschuif background image horizontaal
-    container.style.backgroundPositionX = `${currentX}px`
-
-    //currentx blijft altijd binnen bepaald bereik voor endless loopingggg
-    //dit werkt omdat background-repeat: repeat-x
     if (currentX < -imageWidthPixels) {
       currentX += imageWidthPixels
     } else if (currentX > 0) {
       currentX -= imageWidthPixels
     }
 
-    //update hotspots mmet nieuwe currentX
+    container.style.backgroundPositionX = `${currentX}px`
     updateHotspots()
-
-    //while dragging worden de hotspots steeds geupdate zodat ze meebewegen en de achtergrond beweegt
-    // if (isDragging) {
-    //     requestAnimationFrame(render);
-    // }
   }
 
-  // ------------ event handlers -----------------------
   const dragStart = (e) => {
-    //checken of window geresized is sinds vorige keer
     recalculateDimensions()
-
-    //start de loop in render
     isDragging = true
     hasDragged = false
-
-    //e.clientx mousepositie, anders e.touches voor posititie vinger
-    startX = e.clientX || (e.touches ? e.touches[0].clientX : 0)
+    startX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0)
     container.style.cursor = 'grabbing'
-
-    //loop in render while dragging = true
     requestAnimationFrame(drag)
   }
 
   const dragMove = (e) => {
-    //als user niet sleept, doe dan niks
     if (!isDragging) return
     e.preventDefault()
 
-    //huidige muis/vinger pos
-    const currentClientX = e.clientX || (e.touches ? e.touches[0].clientX : 0)
-
-    //hoeveel pixels is muis bewogen sinds vorige frame
+    const currentClientX = e.clientX ?? (e.touches ? e.touches[0].clientX : 0)
     const deltaX = currentClientX - startX
 
-    //check of genoeg beweging is voor een drag
-    //math abs = absolute waarde
     if (Math.abs(deltaX) > dragThreshold) {
       hasDragged = true
     }
 
-    //voeg beweging px toe aan current x
     currentX += deltaX
-
-    //update startx
-    //want verschil wil je berekenen vanaf vorige positie
     startX = currentClientX
   }
 
   const dragEnd = () => {
     if (isDragging) {
-      isDragging = false //stopt render loop
+      isDragging = false
       container.style.cursor = 'grab'
     }
   }
 
   function drag() {
     if (!isDragging) return
-
     render()
     requestAnimationFrame(drag)
   }
 
   function startScroll() {
     if (!keyPressed) return
-
     currentX += keyDirection * 10
     render()
-
     requestAnimationFrame(startScroll)
   }
 
-  // --------------  Initialization & Event Listeners ---
-
-  // initial load -> calculate dimensions
-  //want browser heeft wat tijd nodig om css en images te laden, te vroeg berekenen kunnen de dimensions nog 0 zijn
-
-  setTimeout(() => {
-    recalculateDimensions()
-    const savedPosition = sessionStorage.getItem('panoramaPosition')
-    if (savedPosition !== null) {
-      currentX = parseFloat(savedPosition)
-      render()
-      sessionStorage.removeItem('panoramaPosition')
+  // Restore saved position if present, then always render
+  const savedPosition = sessionStorage.getItem('panoramaPosition')
+  if (savedPosition !== null) {
+    const parsed = parseFloat(savedPosition)
+    if (!Number.isNaN(parsed)) {
+      currentX = parsed
     }
-  }, 100)
+    sessionStorage.removeItem('panoramaPosition')
+  }
 
-  //Resize Listener -> luistetr naar wanneer het browser window van grootte verandert en recalculates dimensions
-  //resize event gebeuren 10x p/s tijdens resizen en anders wordt recalculate dimensions vet vaak aangeroepen
-  //vandaar de timer, zodat er even wordt gewacht tot user klaar is
-  window.addEventListener('resize', () => {
-    clearTimeout(window.resizeTimer)
-    window.resizeTimer = setTimeout(recalculateDimensions, 200)
+  requestAnimationFrame(() => {
+    recalculateDimensions()
   })
 
-  // mouse listeners
+  const handleResize = () => {
+    clearTimeout(resizeTimer)
+    resizeTimer = setTimeout(recalculateDimensions, 200)
+  }
+
+  const handleKeyDown = (event) => {
+    if (event.repeat) return
+    if (event.key === 'ArrowLeft') {
+      keyDirection = 1
+      keyPressed = true
+      startScroll()
+    } else if (event.key === 'ArrowRight') {
+      keyDirection = -1
+      keyPressed = true
+      startScroll()
+    }
+  }
+
+  const handleKeyUp = (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      keyPressed = false
+      keyDirection = 0
+    }
+  }
+
+  const handleTouchStart = (e) => {
+    if (!e.target.closest('.hotspot')) {
+      dragStart(e)
+      e.preventDefault()
+    }
+  }
+
+  const handleTouchMove = (e) => {
+    if (isDragging) {
+      dragMove(e)
+      e.preventDefault()
+    }
+  }
+
+  const handleTouchEnd = () => {
+    if (isDragging) {
+      dragEnd()
+    }
+  }
+
+  window.addEventListener('resize', handleResize)
   container.addEventListener('mousedown', dragStart)
   document.addEventListener('mousemove', dragMove)
   document.addEventListener('mouseup', dragEnd)
+  document.addEventListener('keydown', handleKeyDown)
+  document.addEventListener('keyup', handleKeyUp)
+  container.addEventListener('touchstart', handleTouchStart, { passive: false })
+  document.addEventListener('touchmove', handleTouchMove, { passive: false })
+  document.addEventListener('touchend', handleTouchEnd)
 
-  let keyPressed = false
-  let keyDirection = 0 //-1=afbeelding naar links 1=rechts
-
-  //arrow listeners
-  document.addEventListener('keydown', (event) => {
-    //geen dubbele triggers
-    if (event.repeat) {
-      return
-    }
-
-    switch (event.key) {
-      case 'ArrowLeft':
-        keyDirection = 1
-        keyPressed = true
-        startScroll()
-        break
-      case 'ArrowRight':
-        keyDirection = -1
-        keyPressed = true
-        startScroll()
-        break
-    }
-  })
-
-  document.addEventListener('keyup', (event) => {
-    switch (event.key) {
-      case 'ArrowLeft':
-        keyPressed = false
-        keyDirection = 0
-        break
-      case 'ArrowRight':
-        keyPressed = false
-        keyDirection = 0
-        break
-    }
-  })
-
-  //touch listeners
-  container.addEventListener(
-    'touchstart',
-    (e) => {
-      //only start dragging if not touching hotspot
-      if (!e.target.closest('.hotspot')) {
-        dragStart(e)
-        e.preventDefault() //stopt default browser dingen (bv, proberen scroller, text selecteren oid)
-      }
-    },
-    { passive: false },
-  )
-
-  document.addEventListener(
-    'touchmove',
-    (e) => {
-      if (isDragging) {
-        dragMove(e)
-        e.preventDefault()
-      }
-    },
-    { passive: false },
-  )
-
-  document.addEventListener('touchend', () => {
-    if (isDragging) {
-      //als user vinger optilt en dragging true is
-      dragEnd()
-    }
-  })
-
-  //click/tap prevention when dragging
-  //niet perongeluk hotspots klikken tijdens slepen
-  //queryselectorall zoekt alle elementen met class hotspot en loopt daar doorheen
-  //e.screenX !== 0 && e.screenY !== 0 zorgt ervoor dat keyboard clicks (die hebben screenX en screenY= 0) niet geblocked worden
+  const hotspotHandlers = []
   document.querySelectorAll('.hotspot').forEach((hotspot) => {
-    hotspot.addEventListener('click', (e) => {
+    const onClick = (e) => {
       if (hasDragged && e.screenX !== 0 && e.screenY !== 0) {
         e.preventDefault()
         e.stopPropagation()
       } else {
-        //positie opslaan
-        sessionStorage.setItem('panoramaPosition', currentX)
+        sessionStorage.setItem('panoramaPosition', String(currentX))
       }
-    })
-
-    hotspot.addEventListener('touchend', (e) => {
+    }
+    const onTouchEnd = (e) => {
       if (hasDragged) {
         e.preventDefault()
         e.stopPropagation()
       } else {
-        sessionStorage.setItem('panoramaPosition', currentX)
+        sessionStorage.setItem('panoramaPosition', String(currentX))
       }
+    }
+    hotspot.addEventListener('click', onClick)
+    hotspot.addEventListener('touchend', onTouchEnd)
+    hotspotHandlers.push({ hotspot, onClick, onTouchEnd })
+  })
+
+  onBeforeUnmount(() => {
+    clearTimeout(resizeTimer)
+    window.removeEventListener('resize', handleResize)
+    container.removeEventListener('mousedown', dragStart)
+    document.removeEventListener('mousemove', dragMove)
+    document.removeEventListener('mouseup', dragEnd)
+    document.removeEventListener('keydown', handleKeyDown)
+    document.removeEventListener('keyup', handleKeyUp)
+    container.removeEventListener('touchstart', handleTouchStart)
+    document.removeEventListener('touchmove', handleTouchMove)
+    document.removeEventListener('touchend', handleTouchEnd)
+    hotspotHandlers.forEach(({ hotspot, onClick, onTouchEnd }) => {
+      hotspot.removeEventListener('click', onClick)
+      hotspot.removeEventListener('touchend', onTouchEnd)
     })
   })
 })
