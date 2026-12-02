@@ -12,17 +12,10 @@ import frame9 from '@/assets/photos/computer/yellow.png'
 
 import star1 from '@/assets/photos/computer/star1.png'
 import star2 from '@/assets/photos/computer/star2.png'
-import star3 from '@/assets/photos/computer/star3.png'
 
 const MAIN_W = 2354
 const MAIN_H = 2391
 
-// dur = seconds per glitch cycle, delay = offset so they don't glitch in sync
-// const frames = [
-//   { src: frame1, alt: 'frame 1', x: 1130, y: 1410, w: 787, dur: 5, delay: 0 },
-//   { src: frame2, alt: 'frame 2', x: 1400, y: 530, w: 405, dur: 7, delay: -2 },
-//   { src: frame3, alt: 'frame 3', x: 1510, y: 910, w: 405, dur: 6, delay: -4 },
-// ]
 import { ref } from 'vue'
 
 const frames = [
@@ -147,19 +140,6 @@ const style = (f) => ({
       <span class="ghost cyan" aria-hidden="true"></span>
     </div>
 
-<!--    &lt;!&ndash; stars: positioned like the frames, shown when their frame is hovered &ndash;&gt;-->
-<!--    <img-->
-<!--      v-for="(f, i) in frames"-->
-<!--      :key="'star-' + f.alt"-->
-<!--      :src="f.star.src"-->
-<!--      alt=""-->
-<!--      aria-hidden="true"-->
-<!--      class="star"-->
-<!--      :class="{ on: hovered === i }"-->
-<!--      :style="pos(f.star)"-->
-<!--    />-->
-
-    <!-- on top: the illustration with transparent frame holes -->
     <img :src="mainImg" alt="computer" class="main" />
   </div>
 </template>

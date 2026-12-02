@@ -24,12 +24,13 @@
       <RouterLink to="/fish" class="sketch-tile">14</RouterLink>
       <RouterLink to="/room" class="sketch-tile">15</RouterLink>
       <RouterLink to="/computer" class="sketch-tile">16</RouterLink>
+      <RouterLink to="/window" class="sketch-tile">17</RouterLink>
     </div>
 
-    <iframe
-      src="https://petracoding.github.io/pinterest/board.html?link=hahahahmerel/waag-inspo/&hideHeader=1&hideFooter=1&transparent=1"
-      class="board-frame"
-    ></iframe>
+<!--    <iframe-->
+<!--      src="https://petracoding.github.io/pinterest/board.html?link=hahahahmerel/waag-inspo/&hideHeader=1&hideFooter=1&transparent=1"-->
+<!--      class="board-frame"-->
+<!--    ></iframe>-->
   </div>
 </template>
 

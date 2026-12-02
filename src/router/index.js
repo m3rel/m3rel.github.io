@@ -11,13 +11,14 @@ import Development from '@/views/Development.vue'
 import Fish from '@/views/fish.vue'
 import Room from '@/views/room.vue'
 import Computer from '@/views/Computer.vue'
-
+import OldHome from '@/views/OldHome.vue'
+import Window from '@/views/Window.vue'
 
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    { path: '/', component: Home, name: 'home' },
+    { path: '/', component: OldHome, name: 'home' },
     { path: '/writing', component: Writing, name: 'writing' },
     { path: '/writing/:slug', component: WritingPost, name: 'writing-post' },
     { path: '/zines', component: Zines, name: 'zines' },
@@ -34,6 +35,7 @@ const router = createRouter({
     {  path: '/fish', component: Fish, name: 'fish' },
     { path: '/room' , component: Room, name: 'room' },
     { path: '/computer', component: Computer, name: 'computer' },
+    { path: '/window', component: Window, name: 'window' },
   ],
 })
 

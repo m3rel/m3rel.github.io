@@ -3,6 +3,6 @@ import ScrollingText from './components/ScrollingText.vue'
 </script>
 
 <template>
-  <ScrollingText text="hallo! welkom!" color="white" />
+<!--  <ScrollingText text="hallo! welkom!" color="white" />-->
   <router-view />
 </template>
