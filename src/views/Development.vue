@@ -25,6 +25,7 @@
       <RouterLink to="/room" class="sketch-tile">15</RouterLink>
       <RouterLink to="/computer" class="sketch-tile">16</RouterLink>
       <RouterLink to="/window" class="sketch-tile">17</RouterLink>
+      <RouterLink to="/development/sketch18" class="sketch-tile">18</RouterLink>
     </div>
 
 <!--    <iframe-->

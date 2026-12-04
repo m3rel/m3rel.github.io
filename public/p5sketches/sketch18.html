@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>sketch 18</title>
+
+  <style>
+
+      body {
+          font-family: 'Avenir', Helvetica, Arial, sans-serif;
+      }
+
+    canvas {
+        border: 1px solid #cfcfcf;
+        margin: 0 16px 16px 0;
+    }
+  </style>
+</head>
+<body>
+
+<h1>random bg testjes</h1>
+<button onclick="drawAll()">New random</button>
+<br><br>
+
+<div id="canvas-container">
+  <canvas id="canvas7" width="480" height="270"></canvas>
+  <canvas id="canvas6" width="480" height="270"></canvas>
+  <canvas id="canvas4" width="480" height="270"></canvas>
+  <canvas id="canvas5" width="480" height="270"></canvas>
+
+
+</div>
+
+
+<script>
+
+  // REUSABLE FUNCTIONS ---------------------------------------------
+  const colors = ['#00ff0b', '#0021ff']
+  const waagColors = ['#522E90', '#2FB6BC'] //, '#F6A500', '#DA0812'
+
+  function randomColor() {
+    return colors[Math.floor(Math.random() * colors.length)]
+  }
+
+  function randomWaagColor() {
+    return waagColors[Math.floor(Math.random() * waagColors.length)]
+  }
+
+  function dither(ctx, dark = '#000000', light = '#00ff0b') {
+    const size = 4 // size of one dither pixel
+    const bayer = [
+      [ 0,  8,  2, 10],
+      [12,  4, 14,  6],
+      [ 3, 11,  1,  9],
+      [15,  7, 13,  5],
+    ]
+    const image = ctx.getImageData(0, 0, 480, 270) // copy of what is drawn now
+
+    for (let y = 0; y < 270; y += size) {
+      for (let x = 0; x < 480; x += size) {
+        const i = (y * 480 + x) * 4 // where this pixel is in the data
+        const brightness = (image.data[i] + image.data[i + 1] + image.data[i + 2]) / 3
+        const threshold = bayer[(y / size) % 4][(x / size) % 4] * 16 + 8
+
+        ctx.fillStyle = brightness > threshold ? light : dark
+        ctx.fillRect(x, y, size, size)
+      }
+    }
+  }
+
+  function drawBands(ctx) {
+    for (let y = 0; y < 270; y += 90) {
+      ctx.fillStyle = randomColor()
+      ctx.fillRect(0, y, 480, 90)
+    }
+  }
+
+  function drawSquares(ctx, color) {
+    ctx.fillStyle = color
+    for (let i = 0; i < 100; i++) {
+      ctx.fillRect(Math.random() * 480, Math.random() * 270, 10, 10)
+    }
+  }
+
+  function drawBlocks(ctx) {
+    for (let i = 0; i < 60; i++) {
+      ctx.fillStyle = randomColor()
+      ctx.fillRect(Math.random() * 480, Math.random() * 270, 80, 15)
+    }
+  }
+
+  function glitch(ctx) {
+    for (let i = 0; i < 20; i++) {
+      const y = Math.random() * 270
+      const shift = Math.random() * 100 - 50 // between -50 and 50
+      ctx.drawImage(ctx.canvas, 0, y, 480, 10, shift, y, 480, 10)
+    }
+  }
+
+  //---------------------------ALL CANVASES --------------------------
+  function drawCanvas4(ctx) {
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0,0,480,270)
+
+    ctx.fillStyle = '#0021ff'
+
+    for (let i = 0; i < 480; i+=20) {
+      ctx.fillRect(i,i,50,100)
+    }
+
+    for (let i = 0; i < 480; i+=20) {
+      ctx.fillRect( 200+ i, i*0.5,50,100)
+    }
+
+    glitch(ctx)
+  }
+
+
+
+  function drawCanvas5(ctx) {
+    ctx.fillStyle = '#000000'
+    ctx.fillRect(0,0,480,270)
+
+    ctx.fillStyle = '#00ff0b'
+    for (let i = 0; i < 480; i+=20)
+    {
+      ctx.fillRect(i, 150,50,100)
+      ctx.fillRect(i+15,i+50,50,100)
+    }
+
+    for (let i = 0; i < 60; i++) {
+      ctx.fillRect(Math.random() * 480, Math.random() * 270, 80, 15)
+    }
+
+    glitch(ctx)
+    dither(ctx)
+    glitch(ctx)
+    drawSquares(ctx, '#00ff0b')
+  }
+
+
+  function drawCanvas6(ctx) {
+    ctx.fillStyle = randomWaagColor()
+    ctx.fillRect(0,0,480,270)
+
+    ctx.fillStyle = '#000000'
+    for (let i = 0; i < 480; i+=20) {
+      ctx.fillRect(Math.random() * 480, Math.random() * 270,i,30)
+    }
+
+    dither(ctx, dark = randomWaagColor(),light = '#ffffff')
+    drawSquares(ctx, '#ffffff')
+    glitch(ctx)
+  }
+
+
+
+  function drawCanvas7(ctx) {
+    ctx.fillStyle = randomWaagColor()
+    ctx.fillRect(0,0,480,270)
+
+
+
+
+
+
+
+
+
+
+
+  }
+
+
+  // -------------------------- DRAW ---------------------------------
+  function drawAll() {
+
+    const ctx4 = document.getElementById('canvas4').getContext('2d')
+    drawCanvas4(ctx4)
+
+    const ctx5 = document.getElementById('canvas5').getContext('2d')
+    drawCanvas5(ctx5)
+
+    const ctx6 = document.getElementById('canvas6').getContext('2d')
+    drawCanvas6(ctx6)
+
+    const ctx7 = document.getElementById('canvas7').getContext('2d')
+    drawCanvas7(ctx7)
+
+  }
+
+  drawAll()
+</script>
+
+</body>
+</html>
