@@ -23,6 +23,11 @@ import VideoEntry from '@/components/VideoEntry.vue'
 import HeaderRow from '@/components/HeaderRow.vue'
 
 const videos = [
+  {
+    id: 'NhO0Pa2FDbU',
+    title: ' practising bloom by the paper kites (for an audience of one (1) cat) ',
+    description: 'mossieeeeeeeeeee my baaaaaaaaaaaabyyyyyyyyyy',
+  },
   { id: 'rShkKecJW-M', title: 'kamperen', description: '(met vreemden)' },
   { id: 'hAVSqG60Vdg', title: 'op de fiets naar texel', description: 'met hanna' },
 ]

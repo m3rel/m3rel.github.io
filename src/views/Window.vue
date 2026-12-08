@@ -176,7 +176,7 @@ function stopZ() {
 }
 
 // ---------- praatwolk ----------
-const messages = ['bro.....', 'ohmygod', 'yep', 'shut the fuck up']
+const messages = ['wow.....', 'ohmygod', 'yep', 'stop']
 const message = ref('')
 
 watch(isAwake, (awake) => {
@@ -256,6 +256,7 @@ onBeforeUnmount(() => {
   width: 100%;
   pointer-events: none;
 }
+
 
 .star-box {
   position: absolute;

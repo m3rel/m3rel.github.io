@@ -26,12 +26,14 @@
       <RouterLink to="/computer" class="sketch-tile">16</RouterLink>
       <RouterLink to="/window" class="sketch-tile">17</RouterLink>
       <RouterLink to="/development/sketch18" class="sketch-tile">18</RouterLink>
+      <RouterLink to="/window2" class="sketch-tile">17.5</RouterLink>
+      <RouterLink to="/recipes" class="sketch-tile">18</RouterLink>
     </div>
 
-<!--    <iframe-->
-<!--      src="https://petracoding.github.io/pinterest/board.html?link=hahahahmerel/waag-inspo/&hideHeader=1&hideFooter=1&transparent=1"-->
-<!--      class="board-frame"-->
-<!--    ></iframe>-->
+    <!--    <iframe-->
+    <!--      src="https://petracoding.github.io/pinterest/board.html?link=hahahahmerel/waag-inspo/&hideHeader=1&hideFooter=1&transparent=1"-->
+    <!--      class="board-frame"-->
+    <!--    ></iframe>-->
   </div>
 </template>
 

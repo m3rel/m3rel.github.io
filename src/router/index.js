@@ -13,6 +13,8 @@ import Room from '@/views/room.vue'
 import Computer from '@/views/Computer.vue'
 import OldHome from '@/views/OldHome.vue'
 import Window from '@/views/Window.vue'
+import Window2 from '@/views/Window2.vue'
+import Recipes from '@/views/Recipes.vue'
 
 
 const router = createRouter({
@@ -36,6 +38,8 @@ const router = createRouter({
     { path: '/room' , component: Room, name: 'room' },
     { path: '/computer', component: Computer, name: 'computer' },
     { path: '/window', component: Window, name: 'window' },
+    { path: '/window2', component: Window2, name: 'window2'},
+    { path: '/recipes', component: Recipes, name: 'recipes' },
   ],
 })
 
