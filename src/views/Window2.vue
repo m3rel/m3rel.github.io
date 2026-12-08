@@ -76,7 +76,7 @@ onMounted(() => {
 }
 
 .window {
-  //visibility: hidden;
+  visibility: visible;
   position: relative;
   display: block;
   width: 100%;
